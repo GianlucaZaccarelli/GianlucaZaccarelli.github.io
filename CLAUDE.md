@@ -10,7 +10,7 @@ Deve essere professionale, veloce, accessibile e moderno.
 ## Stack Tecnologico
 
 ### Framework e Build
-- **Astro 6** — framework statico, zero JS di default
+- **Astro 7** — framework statico, zero JS di default
 - **TypeScript** — tipizzazione su tutti i file `.ts` e `.astro` (`astro/tsconfigs/strict`)
 - **Tailwind CSS v4** — utility-first, plugin Vite `@tailwindcss/vite`; configurazione tramite `@theme` in `src/styles/global.css` (nessun `tailwind.config.ts`)
 - **Font**: Inter, Fraunces e JetBrains Mono variabili, ridotti ai caratteri latini e agli assi usati da `scripts/subset-fonts.py` (sorgente `@fontsource-variable`, output versionato in `src/fonts/`, `@font-face` in `global.css`). `CvDocument` usa ancora Fontsource per il PDF
