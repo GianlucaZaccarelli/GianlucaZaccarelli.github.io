@@ -373,8 +373,9 @@ const yearRoman = toRoman(new Date().getFullYear());
     position: absolute;
     inset: 0;
     z-index: -1;
-    backdrop-filter: var(--vetro-filtro);
+    /* Il prefisso va prima: Lightning CSS, con una variabile, tiene solo l'ultima delle due */
     -webkit-backdrop-filter: var(--vetro-filtro);
+    backdrop-filter: var(--vetro-filtro);
     pointer-events: none;
   }
   :global(.dark) .site-header { box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.04); }
@@ -836,8 +837,8 @@ const yearRoman = toRoman(new Date().getFullYear());
     overflow-y: auto;
     /* Lastra a tutto schermo: la pagina sotto resta un campo di colore sfocato */
     background: var(--vetro-superficie-forte);
-    backdrop-filter: var(--vetro-filtro-ampio);
     -webkit-backdrop-filter: var(--vetro-filtro-ampio);
+    backdrop-filter: var(--vetro-filtro-ampio);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
