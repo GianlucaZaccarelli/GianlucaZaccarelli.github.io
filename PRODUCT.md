@@ -43,7 +43,7 @@ A senior developer who leads: technical solidity combined with leadership and pe
 
 - Name: Gianluca Zaccarelli; nickname "Zakka".
 - Voice: confident, clear, direct; MBTI ENTJ is shown on the site.
-- Assets: hero photo `src/assets/MainImage.jpg`, OG image `src/assets/og-image.jpg`, CV photo `src/assets/cv_image.jpg`, employer/school logos in `src/assets/logos/`.
+- Assets: hero photo `src/assets/foto/hero-ritratto-bn.jpg`, OG image `src/assets/og-image.jpg`, CV photo `src/assets/foto/cv-ritratto.jpg`, employer/school logos in `src/assets/logos/`.
 
 ## Evidence on Hand
 

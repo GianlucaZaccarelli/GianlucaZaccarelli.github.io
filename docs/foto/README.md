@@ -45,7 +45,8 @@ per la parallasse), mani comprese in basso. Astro la serve in AVIF + WebP.
 
 Se cambia la foto dell'hero va rigenerata anche `src/assets/og-image.jpg`
 (impaginazione: colonna sinistra Night Deep con marchio, nome in Fraunces, ruolo in corsivo
-terracotta chiaro, riga dei fatti in JetBrains Mono, URL; a destra il ritratto che sfuma).
+terracotta chiaro, riga dei fatti in JetBrains Mono, senza gli anni di
+esperienza perché il file è fisso, URL; a destra il ritratto che sfuma).
 
 ### Foto della galleria
 

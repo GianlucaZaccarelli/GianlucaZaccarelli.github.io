@@ -16,7 +16,8 @@ Live: [gianlucazaccarelli.github.io](https://gianlucazaccarelli.github.io)
 
 ```
 src/
-├── components/     # Header, About, Experience, Education, Skills, Projects, Contact, Footer
+├── assets/         # Foto e loghi, ottimizzati da Astro nella build
+├── components/     # Una sezione per file, più Header, Footer e il documento del CV
 ├── data/           # Contenuti tipizzati (experience, education, skills, projects, profile)
 ├── layouts/        # BaseLayout.astro con SEO
 ├── pages/
@@ -29,8 +30,7 @@ scripts/
 └── generate-pdf.mjs    # Genera public/cv.pdf via Puppeteer
 
 public/
-├── assets/profile.jpg
-├── logos/              # Loghi aziende ed enti
+├── icons/              # Icone delle tecnologie
 └── cv.pdf              # Generato automaticamente nel CI
 ```
 
@@ -39,7 +39,7 @@ public/
 | Comando                | Azione                                          |
 | :--------------------- | :---------------------------------------------- |
 | `npm install`          | Installa le dipendenze                          |
-| `npm run dev`          | Dev server locale su `localhost:4321`           |
+| `npm run dev`          | Dev server locale su `localhost:4323`           |
 | `npm run build`        | Build di produzione in `dist/`                  |
 | `npm run generate:cv`  | Genera `public/cv.pdf` (richiede build prec.)   |
 | `npm run preview`      | Preview della build locale                      |

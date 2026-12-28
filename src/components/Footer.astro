@@ -38,10 +38,10 @@ const year = new Date().getFullYear();
   <!-- Top accent line -->
   <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent-500/50 to-transparent"></div>
 
-  <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center gap-8 sm:gap-0">
+  <div class="max-w-6xl mx-auto px-6 py-10 grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-6 md:flex md:items-center md:gap-0">
 
     <!-- Col 1: Brand -->
-    <div class="flex flex-col gap-2 flex-1 items-center sm:items-start">
+    <div class="flex flex-col gap-2 flex-1 items-start">
       <LogoMark label={profile.name} class="footer-logo h-9 w-auto text-ink-900 dark:text-paper" />
       <p class="text-xs text-ink-500 dark:text-white/60 leading-relaxed">
         {profile.title}
@@ -56,10 +56,10 @@ const year = new Date().getFullYear();
     </div>
 
     <!-- Separator -->
-    <div class="hidden sm:block w-px self-stretch bg-ink-300/40 dark:bg-white/8 mx-8"></div>
+    <div class="hidden md:block w-px self-stretch bg-ink-300/40 dark:bg-white/8 mx-8"></div>
 
-    <!-- Col 2: Social -->
-    <div class="flex flex-col gap-3 items-center">
+    <!-- Col 2: Social (non sul telefono: gli stessi collegamenti stanno nei Contatti, subito sopra) -->
+    <div class="hidden md:flex flex-col gap-3 items-center">
       <span class="text-xs font-medium text-ink-500 dark:text-white/60">
         {labels.contacts}
       </span>
@@ -80,19 +80,19 @@ const year = new Date().getFullYear();
     </div>
 
     <!-- Separator -->
-    <div class="hidden sm:block w-px self-stretch bg-ink-300/40 dark:bg-white/8 mx-8"></div>
+    <div class="hidden md:block w-px self-stretch bg-ink-300/40 dark:bg-white/8 mx-8"></div>
 
     <!-- Col 3: Credits + back to top -->
-    <div class="flex flex-1 flex-col sm:flex-row items-center sm:justify-end gap-4 sm:gap-6">
-      <p class="text-xs text-ink-500 dark:text-white/60 text-center sm:text-right leading-relaxed">
+    <div class="contents md:flex flex-1 items-center justify-end gap-6">
+      <p class="col-span-2 text-xs text-ink-500 dark:text-white/60 md:text-right md:whitespace-nowrap leading-relaxed">
         © {year} {profile.name}<br/>{labels.rights}
-        <span aria-hidden="true"> · </span><a href={labels.privacyHref} class="inline-flex items-center min-h-11 -my-3.5 underline-offset-4 hover:underline hover:text-ink-900 dark:hover:text-white">{labels.privacy}</a>
+        <br class="hidden md:inline lg:hidden" /><span class="md:hidden lg:inline" aria-hidden="true"> · </span><a href={labels.privacyHref} class="inline-flex items-center min-h-11 -my-3.5 underline-offset-4 hover:underline hover:text-ink-900 dark:hover:text-white">{labels.privacy}</a>
       </p>
       <button
         id="back-to-top"
         data-tooltip={labels.backToTop}
         aria-label={labels.backToTop}
-        class="tooltip-end cursor-pointer group shrink-0 w-11 h-11 flex items-center justify-center rounded-full border border-ink-300 dark:border-white/20 text-ink-900 dark:text-white hover:border-accent-500 active:scale-95 transition-colors"
+        class="tooltip-end col-start-2 row-start-1 cursor-pointer group shrink-0 w-11 h-11 flex items-center justify-center rounded-full border border-ink-300 dark:border-white/20 text-ink-900 dark:text-white hover:border-accent-500 active:scale-95 transition-colors"
       >
         <svg class="w-3.5 h-3.5 transition-transform group-hover:-translate-y-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="18 15 12 9 6 15"/>
@@ -105,8 +105,9 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .footer-logo { --logo-punto: var(--color-accent-600); }
-  :global(.dark) .footer-logo { --logo-punto: var(--color-accent-400); }
+  /* :global: l'svg nasce in LogoMark.astro, lo stile circoscritto non lo raggiunge */
+  :global(.footer-logo) { --logo-punto: var(--color-accent-600); }
+  :global(.dark .footer-logo) { --logo-punto: var(--color-accent-400); }
 </style>
 
 <!-- Un biglietto per chi apre la console: di solito è un collega -->

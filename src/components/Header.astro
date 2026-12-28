@@ -90,6 +90,9 @@ function toRoman(n: number): string {
   return out;
 }
 const yearRoman = toRoman(new Date().getFullYear());
+
+// Su due righe il punto in mezzo sparisce: un separatore non apre e non chiude mai una riga
+const facts = profile.facts.split(' · ');
 ---
 
 <header
@@ -119,7 +122,7 @@ const yearRoman = toRoman(new Date().getFullYear());
             <a
               href={href}
               data-target={href}
-              class="tab-link relative inline-flex items-center whitespace-nowrap px-3 py-1.5 rounded-full text-[0.82rem] font-medium text-ink-500 dark:text-white/55 hover:text-ink-900 dark:hover:text-white transition-colors"
+              class="tab-link relative inline-flex items-center whitespace-nowrap px-3 py-1.5 rounded-full text-[0.82rem] font-medium text-ink-500 dark:text-white/65 hover:text-ink-900 dark:hover:text-white transition-colors"
             >
               {label}
             </a>
@@ -303,7 +306,7 @@ const yearRoman = toRoman(new Date().getFullYear());
       formats={['avif', 'webp']}
       pictureAttributes={{ style: 'display: contents' }}
       widths={[640, 720, 960, 1280, 1920]}
-      sizes="(max-width: 720px) 100vw, 90vh"
+      sizes="(max-width: 720px) 100vw, (max-width: 1100px) and (orientation: portrait) 100vw, 90vh"
       loading="eager"
       fetchpriority="high"
       class="hero-img"
@@ -341,7 +344,11 @@ const yearRoman = toRoman(new Date().getFullYear());
         <span>{profile.titleLead}</span>
         <em>{profile.titleRest}</em>
       </h1>
-      <p class="hero-facts">{profile.facts}</p>
+      <p class="hero-facts">
+        <span>{facts.slice(0, 2).join(' · ')}</span>
+        <span class="hero-facts-sep">·</span>
+        <span>{facts.slice(2).join(' · ')}</span>
+      </p>
       <p class="hero-hook">{profile.hook}</p>
       <p class="hero-availability">{profile.availability}</p>
     </div>
@@ -545,6 +552,9 @@ const yearRoman = toRoman(new Date().getFullYear());
     justify-content: center;
     z-index: 2;
     padding: clamp(1.5rem, 3vw, 3rem);
+    /* A filo col contenitore della pagina (72rem meno i margini), finché il testo (15.5rem)
+       non arriva sul ritratto, che dal centro occupa 32svh */
+    padding-inline: max(1.5rem, min(50% - 34.5rem, 50% - 32svh - 15.5rem));
   }
   .hero-col-left  { left: 0;  align-items: flex-start; }
   .hero-col-right { right: 0; align-items: flex-end; }
@@ -569,11 +579,10 @@ const yearRoman = toRoman(new Date().getFullYear());
     margin-bottom: 0.2rem;
   }
 
-  /* Left: scroll hint */
+  /* Left: scroll hint (senza left: segue il margine della colonna) */
   .hero-scroll-hint {
     position: absolute;
     bottom: calc(max(3.25rem, 5.5vw) + 2rem);
-    left: clamp(1.5rem, 3vw, 3rem);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -600,11 +609,10 @@ const yearRoman = toRoman(new Date().getFullYear());
     .hero-scroll-line { animation: none; }
   }
 
-  /* Right: top MBTI (l'offset extra evita la barra fixed dell'header) */
+  /* Right: top MBTI (l'offset extra evita la barra fixed dell'header; senza right: segue il margine della colonna) */
   .hero-right-top {
     position: absolute;
     top: calc(clamp(1.5rem, 3vw, 3rem) + 3.5rem);
-    right: clamp(1.5rem, 3vw, 3rem);
   }
   .hero-mbti {
     font-family: var(--font-mono);
@@ -653,8 +661,6 @@ const yearRoman = toRoman(new Date().getFullYear());
     color: var(--color-accent-400);
   }
   .hero-facts {
-    max-width: 30ch;
-    text-wrap: balance;
     margin: 0 0 1.1rem auto;
     line-height: 1.6;
     font-family: var(--font-mono);
@@ -664,6 +670,8 @@ const yearRoman = toRoman(new Date().getFullYear());
     color: rgba(255,255,255,0.88);
     font-variant-numeric: tabular-nums;
   }
+  .hero-facts span { display: block; white-space: nowrap; }
+  .hero-facts .hero-facts-sep { display: none; }
   .hero-hook {
     max-width: 24ch;
     margin: 0 0 1.1rem auto;
@@ -733,18 +741,6 @@ const yearRoman = toRoman(new Date().getFullYear());
     border-color: color-mix(in oklch, var(--color-accent-400) 28%, transparent);
     box-shadow: var(--vetro-orlo), 0 14px 32px -14px rgb(0 0 0 / 0.7);
   }
-  /* Sopra la copertina la lastra diventa vetro scuro */
-  .site-header.over-hero .brand-mark {
-    border-color: rgba(255, 255, 255, 0.14);
-    background-color: rgba(255, 255, 255, 0.06);
-    background-image: linear-gradient(160deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 45%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
-  }
-  .site-header.over-hero .brand-mark span { color: rgba(255, 255, 255, 0.7); }
-  .site-header.over-hero .brand-mark :global(.brand-logo) {
-    color: var(--color-paper);
-    --logo-punto: var(--color-accent-400);
-  }
 
   /* Marchio ZG.: 28 px di altezza (circa 48 di larghezza, la scia del punto resta leggibile) */
   .brand-mark :global(.brand-logo) {
@@ -754,9 +750,14 @@ const yearRoman = toRoman(new Date().getFullYear());
     color: var(--color-ink-900);
     --logo-punto: var(--color-accent-600);
   }
-  :global(.dark) .brand-mark :global(.brand-logo) {
+  :global(.dark) .brand-mark :global(.brand-logo),
+  .site-header.over-hero .brand-mark :global(.brand-logo) {
     color: var(--color-paper);
     --logo-punto: var(--color-accent-400);
+  }
+  /* Colori forzati chiari: la copertina diventa bianca e il marchio prende il colore di sistema */
+  @media (forced-colors: active) {
+    .site-header.over-hero .brand-mark :global(.brand-logo) { color: inherit; }
   }
   /* Al passaggio il punto rifà la sua corsa (come segno-animato.svg) */
   @media (prefers-reduced-motion: no-preference) {
@@ -771,8 +772,9 @@ const yearRoman = toRoman(new Date().getFullYear());
   }
 
   /* ── Language toggle (segmented pill) ── */
-  .lang-toggle {
-    transition: border-color 0.3s ease;
+  .lang-toggle,
+  .tab-bar {
+    transition: background-color 0.35s ease, border-color 0.35s ease;
   }
   .lang-option {
     display: inline-flex;
@@ -792,7 +794,8 @@ const yearRoman = toRoman(new Date().getFullYear());
     opacity: 1;
     background: color-mix(in oklch, var(--color-ink-900) 6%, transparent);
   }
-  :global(.dark) .lang-option.is-active {
+  :global(.dark) .lang-option.is-active,
+  .site-header.over-hero .lang-option.is-active {
     background: rgba(255, 255, 255, 0.12);
   }
   /* ── Mobile menu ── */
@@ -829,17 +832,30 @@ const yearRoman = toRoman(new Date().getFullYear());
     z-index: -1; /* sotto la barra dell'header, che resta cliccabile */
     display: flex;
     flex-direction: column;
-    gap: clamp(1rem, 3svh, 2rem);
-    padding: 5rem 0 max(1.5rem, env(safe-area-inset-bottom));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
     overflow-y: auto;
-    /* Lastra a tutto schermo: la pagina sotto resta un campo di colore sfocato */
-    background: var(--vetro-superficie-forte);
+    scroll-padding-top: 5rem;
+    /* Lastra a tutto schermo, quasi piena: sopra la copertina scura la carta non deve ingrigire */
+    background: var(--vetro-superficie-menu);
     -webkit-backdrop-filter: var(--vetro-filtro-ampio);
     backdrop-filter: var(--vetro-filtro-ampio);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
   }
+  /* Fascia piena alta quanto la barra: quando il menu scorre le voci le passano dietro,
+     invece di sovrapporsi al logo e ai pulsanti */
+  .mobile-menu::before {
+    content: '';
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex: none;
+    height: 4.25rem;
+    margin-bottom: 0.75rem;
+    background: var(--color-paper);
+  }
+  :global(.dark) .mobile-menu::before { background: var(--color-surface); }
   /* In apertura la visibilità scatta subito, così il focus può entrare nel menu;
      in chiusura resta visibile finché la dissolvenza non è finita */
   .mobile-menu.is-open {
@@ -911,7 +927,7 @@ const yearRoman = toRoman(new Date().getFullYear());
   }
 
   .mobile-menu-tools {
-    margin-bottom: auto;
+    margin: clamp(1rem, 3svh, 2rem) 0 auto;
     padding: 0 2rem;
     display: flex;
     flex-direction: column;
@@ -927,6 +943,9 @@ const yearRoman = toRoman(new Date().getFullYear());
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.6rem;
+  }
+  @media (max-width: 19em) {
+    .mobile-tools-row { grid-template-columns: 1fr; }
   }
   .mobile-tool {
     display: inline-flex;
@@ -1055,26 +1074,11 @@ const yearRoman = toRoman(new Date().getFullYear());
     position: relative;
     z-index: 1;
   }
-  /* Sopra la hero la pillola poggia sull'immagine scura: serve più
-     opacità di fondo e testo più scuro per restare leggibile */
-  .site-header.over-hero .tab-bar {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: rgba(255, 255, 255, 0.4);
-  }
-  :global(.dark) .site-header.over-hero .tab-bar {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.12);
-  }
+  /* Sopra la copertina, sempre scura, le voci sono chiare in entrambi i temi */
   .site-header.over-hero .tab-link {
-    color: var(--color-ink-700);
-  }
-  .site-header.over-hero .tab-link:hover {
-    color: var(--color-ink-900);
-  }
-  :global(.dark) .site-header.over-hero .tab-link {
     color: rgba(255, 255, 255, 0.75);
   }
-  :global(.dark) .site-header.over-hero .tab-link:hover {
+  .site-header.over-hero .tab-link:hover {
     color: #fff;
   }
   .tab-indicator {
@@ -1091,7 +1095,8 @@ const yearRoman = toRoman(new Date().getFullYear());
                 width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
                 opacity 0.25s ease;
   }
-  :global(.dark) .tab-indicator { background: rgba(255, 255, 255, 0.92); }
+  :global(.dark) .tab-indicator,
+  .site-header.over-hero .tab-indicator { background: rgba(255, 255, 255, 0.92); }
   .tab-indicator.is-visible { opacity: 1; }
   /* Primo posizionamento: nessuna scivolata da sinistra */
   .tab-indicator.no-anim { transition: none; }
@@ -1103,13 +1108,12 @@ const yearRoman = toRoman(new Date().getFullYear());
     background: transparent;
   }
 
-  .tab-link.is-active,
-  .site-header.over-hero .tab-link.is-active {
+  .tab-link.is-active {
     background: var(--color-ink-900);
     color: var(--color-paper);
   }
   :global(.dark) .tab-link.is-active,
-  :global(.dark) .site-header.over-hero .tab-link.is-active {
+  .site-header.over-hero .tab-link.is-active {
     background: rgba(255, 255, 255, 0.92);
     color: #1c1d20;
   }
@@ -1156,14 +1160,16 @@ const yearRoman = toRoman(new Date().getFullYear());
     .brand-mark { min-height: 2.75rem; }
   }
 
-  /* ── Responsive ── */
-  @media (max-width: 720px) {
+  /* ── Telefono e tablet in verticale ── */
+  @media (max-width: 720px), (max-width: 1100px) and (orientation: portrait) {
 
     /* Ritratto tra le righe in alto e la fascia scura in basso, dove nome e ruolo
        si leggono bene */
     .hero-img-wrap {
       top: 15%;
       height: 70%;
+      /* Niente parallasse: il ritratto scorrerebbe sotto il nome */
+      transform: none !important;
     }
     .hero-img {
       width: 100%;
@@ -1192,34 +1198,43 @@ const yearRoman = toRoman(new Date().getFullYear());
     .hero-col { position: static; }
 
     /* Luogo in alto a sinistra, sopra la sfumatura scura */
-    .hero-col-left  { padding: 1.25rem; justify-content: flex-start; padding-top: 5.75rem; }
+    .hero-col-left  { padding: 5.75rem 1.5rem 1.25rem; justify-content: flex-start; }
     .hero-location-badge .hero-subtitle { font-size: 1.15rem; }
 
     /* Nome, ruolo e disponibilità nella fascia scura in basso */
     .hero-col-right {
       align-items: flex-start;
       justify-content: flex-end;
-      padding: 1.25rem 1.25rem max(2rem, env(safe-area-inset-bottom));
+      padding: 1.25rem 1.5rem max(2rem, env(safe-area-inset-bottom));
     }
     .hero-right-center { text-align: left; }
     .hero-hook { margin-left: 0; }
-    .hero-facts { max-width: none; margin-left: 0; }
+    .hero-facts { margin-left: 0; letter-spacing: 0; }
+    .hero-facts span,
+    .hero-facts .hero-facts-sep { display: inline; }
     .hero-right-center .hero-subtitle { font-size: 1.6rem; line-height: 1.1; margin-bottom: 0.9rem; }
     .hero-subtitle .hero-name {
       max-width: none;
       margin: 0 0 0.75rem;
-      font-size: clamp(2.6rem, 13vw, 3.4rem);
+      font-size: clamp(2.4rem, 12.4vw, 5rem);
     }
+    .hero-right-top { top: 5.45rem; right: 1.5rem; }
     /* Il nome è già scritto per intero: marquee e invito a scorrere spariscono */
     .hero-marquee-wrap,
     .hero-scroll-hint { display: none; }
     .hero-mbti { backdrop-filter: none; }
   }
+  /* Sul tablet la foto è più alta della fascia: si taglia il vuoto sopra la testa, non le spalle */
+  @media (min-width: 560px) and (max-width: 1100px) and (orientation: portrait) {
+    .hero-img { object-position: 50% 18%; }
+  }
   /* Testo ingrandito o schermo strettissimo: l'etichetta d'angolo non sta più
-     accanto al luogo, scende in colonna sopra il nome (em: segue la dimensione
-     del testo impostata nel browser) */
-  @media (max-width: 22em) {
+     accanto al luogo, scende in colonna sopra il nome, e i dati tornano su due
+     righe (em: segue la dimensione del testo impostata nel browser) */
+  @media (max-width: 22.25em) {
     .hero-right-top { position: static; margin-bottom: 1.25rem; }
+    .hero-facts span { display: block; white-space: normal; }
+    .hero-facts .hero-facts-sep { display: none; }
   }
   /* Testo molto ingrandito (es. 200% su telefono): nella barra restano CV e menu,
      il nome è già grande sulla copertina */
@@ -1464,7 +1479,11 @@ const yearRoman = toRoman(new Date().getFullYear());
       document.querySelectorAll<HTMLElement>('main, #hero, footer, #folio, .skip-to-content').forEach((el) => (el.inert = open));
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? labelClose : labelOpen);
-      document.body.style.overflow = open ? 'hidden' : '';
+      // Su html: con il suo overflow-x: clip, quello del body non arriva alla finestra
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      // Lo spazio della barra di scorrimento resta: senza, su Windows la pagina scatta di 15px
+      document.documentElement.style.scrollbarGutter = open ? 'stable' : '';
+      if (open) menu.scrollTop = 0;
       menuOpen = open;
       updateOverHero(window.scrollY);
       // Il focus entra nel menu all'apertura e torna al pulsante alla chiusura
@@ -1533,12 +1552,13 @@ const yearRoman = toRoman(new Date().getFullYear());
     build();
 
     // Resize debounced via rAF; rebuild solo se la larghezza orizzontale è cambiata
-    // (su mobile la barra indirizzi che si chiude triggera un resize verticale).
+    // (su mobile la barra indirizzi che si chiude triggera un resize verticale)
+    // o se il nome era nascosto e quindi senza copie.
     const scheduleRebuild = () => {
       if (rebuildScheduled) return;
       rebuildScheduled = true;
       requestAnimationFrame(() => {
-        if (window.innerWidth !== lastWidth) {
+        if (window.innerWidth !== lastWidth || inner.children.length === 1) {
           lastWidth = window.innerWidth;
           build();
         }

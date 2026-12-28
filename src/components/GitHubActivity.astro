@@ -12,6 +12,7 @@ const labels = locale === 'en'
   ? {
       title: 'On GitHub',
       total: 'contributions in the last year',
+      recent: 'Last 26 weeks',
       active: 'active days',
       streak: 'days in a row',
       ongoing: 'ongoing',
@@ -27,6 +28,7 @@ const labels = locale === 'en'
   : {
       title: 'Su GitHub',
       total: 'contribuzioni nell’ultimo anno',
+      recent: 'Ultime 26 settimane',
       active: 'giorni attivi',
       streak: 'giorni di fila',
       ongoing: 'in corso',
@@ -70,9 +72,11 @@ const cells = days.map((d, i) => ({ ...d, x: Math.floor((i + offset) / 7) * STEP
 const cols = Math.ceil((days.length + offset) / 7);
 const width = cols * STEP - GAP;
 const height = TOP + 7 * STEP - GAP;
+// Sul telefono si vedono solo le ultime 26 settimane: con tutto l'anno le caselle sarebbero di 5px
+const RECENT = 26 * STEP - GAP;
 const months = cells
   .filter((c) => c.date.endsWith('-01') && c.x < width - 2 * STEP)
-  .map((c) => ({ x: c.x, label: fmt(c.date, { month: 'short' }) }));
+  .map((c) => ({ x: c.x, label: fmt(c.date, { month: 'short' }), old: c.x < width - RECENT }));
 
 const perMonth = Object.entries(
   days.reduce<Record<string, number>>((acc, d) => {
@@ -85,30 +89,35 @@ const perMonth = Object.entries(
 
 <div class="gh-activity mt-16 md:mt-20 pt-8 border-t border-ink-300/40 dark:border-white/10">
   <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-6">
-    <h3 class="text-base font-semibold text-ink-900 dark:text-white">{labels.title}</h3>
+    <h3 class="titoletto text-xl md:text-2xl">{labels.title}</h3>
     <a href={`https://github.com/${activity.user}`} target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-11 -my-3 text-sm font-medium text-accent-700 dark:text-accent-400 underline-offset-4 decoration-1 hover:underline">
       {labels.profile} <span aria-hidden="true">&nbsp;↗</span>
     </a>
   </div>
 
-  <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+  <p class="flex flex-wrap items-baseline gap-x-3 md:gap-x-4 gap-y-1">
     <span class="gh-total font-serif text-ink-900 dark:text-white">{num(activity.total)}</span>
     <span class="editorial-lead !text-lg md:!text-xl">{labels.total}</span>
   </p>
   <p class="meta-mono mt-3 mb-8 text-xs md:text-sm tracking-wide text-ink-500 dark:text-white/60">
-    {num(activeDays)} {labels.active}
-    <span aria-hidden="true"> · </span>{num(streak)} {labels.streak}{streak > 0 && <>, {labels.ongoing}</>}
-    <span aria-hidden="true"> · </span>{privatePct}% {labels.private}
+    <span class="max-sm:block">{num(activeDays)} {labels.active}</span>
+    <span class="max-sm:hidden" aria-hidden="true">·</span>
+    <span class="max-sm:block">{num(streak)} {labels.streak}{streak > 0 && <>, {labels.ongoing}</>}</span>
+    <span class="max-sm:hidden" aria-hidden="true">·</span>
+    <span class="max-sm:block">{privatePct}% {labels.private}</span>
   </p>
 
-  <svg class="gh-grid w-full h-auto" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-    {months.map((m) => <text x={m.x} y="9" class="gh-month">{m.label}</text>)}
-    {cells.map((c) => (
-      <rect x={c.x} y={c.y} width={CELL} height={CELL} rx="2" class={`lv${c.lv}`}>
-        <title>{fmt(c.date, { day: 'numeric', month: 'short', year: 'numeric' })} — {num(c.count)} {labels.contributions}</title>
-      </rect>
-    ))}
-  </svg>
+  <p class="meta-mono min-[480px]:hidden mb-2 text-xs text-ink-500 dark:text-white/55" aria-hidden="true">{labels.recent}</p>
+  <div class="gh-window" style={`--gh-zoom: ${width / RECENT}`}>
+    <svg class="gh-grid block w-full h-auto" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      {months.map((m) => <text x={m.x} y="9.5" class:list={['gh-month', { 'is-old': m.old }]}>{m.label}</text>)}
+      {cells.map((c) => (
+        <rect x={c.x} y={c.y} width={CELL} height={CELL} rx="2" class={`lv${c.lv}`}>
+          <title>{fmt(c.date, { day: 'numeric', month: 'short', year: 'numeric' })} — {num(c.count)} {labels.contributions}</title>
+        </rect>
+      ))}
+    </svg>
+  </div>
 
   <div class="mt-4 flex flex-wrap items-center justify-between gap-3 meta-mono text-xs text-ink-500 dark:text-white/55">
     <span class="inline-flex items-center gap-1.5">
@@ -173,8 +182,17 @@ const perMonth = Object.entries(
   }
   :global(.dark) .gh-month { fill: rgba(255, 255, 255, 0.55); }
   /* L'SVG scala con la colonna: i mesi (7 unità) superano gli 11px solo da xl,
-     dove la griglia è larga ~1100px; sotto restano nascosti */
-  @media (max-width: 1279px) {
+     dove la griglia è larga ~1100px, e sul telefono, dove è ingrandita */
+  @media (min-width: 480px) and (max-width: 1279px) {
     .gh-month { display: none; }
+  }
+  @media (max-width: 479px) {
+    .gh-window { display: flex; justify-content: flex-end; overflow: hidden; }
+    .gh-grid { flex: none; width: calc(100% * var(--gh-zoom)); }
+    .gh-month { font-size: 11px; }
+    .gh-month.is-old { display: none; }
+  }
+  @media (max-width: 359px) {
+    .gh-month { font-size: 12.6px; }
   }
 </style>

@@ -27,11 +27,31 @@ test.describe('ZakkaSite smoke', () => {
       await page.setViewportSize({ width: 390, height });
       await page.goto('/');
       await page.keyboard.press('Shift'); // salta l'intro
-      await page.locator('#menu-toggle').click();
-      const bar = await page.locator('.site-header > nav').boundingBox();
-      const first = await page.locator('.mobile-menu-link').first().boundingBox();
-      expect(first!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+      const toggle = page.locator('#menu-toggle');
+      const firstEntryIsClear = async () => {
+        const bar = await page.locator('.site-header > nav').boundingBox();
+        const first = await page.locator('.mobile-menu-link').first().boundingBox();
+        expect(first!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+      };
+      await toggle.click();
+      await firstEntryIsClear();
+      // sceso in fondo e chiuso, il menu si riapre dall'inizio
+      await page.locator('#mobile-menu').evaluate((menu) => menu.scrollTo(0, menu.scrollHeight));
+      await toggle.click();
+      await toggle.click();
+      await firstEntryIsClear();
     }
+  });
+
+  test('page does not scroll behind the open mobile menu', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.keyboard.press('Shift'); // salta l'intro
+    await page.locator('#menu-toggle').click();
+    await page.mouse.move(195, 700);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   test('skip link is focusable and points to #main', async ({ page }) => {

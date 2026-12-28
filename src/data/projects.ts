@@ -9,7 +9,7 @@ type ProjectEntry = {
       : Localized<Project[K]>;
 };
 
-// L'ordine segue la griglia di Projects.astro: in evidenza + normale, poi a righe alterne normale + larga / larga + normale
+// L'ordine segue la griglia di Projects.astro: in evidenza + normale, poi coppie; l'ultimo, se resta solo, fa da fascia
 const entries: ProjectEntry[] = [
   {
     title: { it: 'App Gestione Visitatori (GDPR)', en: 'Visitor Management App (GDPR)' },

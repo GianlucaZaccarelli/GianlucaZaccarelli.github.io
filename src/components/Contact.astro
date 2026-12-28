@@ -32,16 +32,16 @@ const labels = locale === 'en'
 ---
 
 <!-- Retro di copertina: l'unica regione in cui il terracotta riempie lo spazio -->
-<section id="contact" class="back-cover relative py-24 md:py-36 bg-copertina text-paper overflow-clip">
+<section id="contact" class="back-cover relative py-18 md:py-36 bg-copertina text-paper overflow-clip">
   <div class="max-w-6xl mx-auto px-6">
 
     <h2 class="section-title mb-8">
       <span class="section-num" aria-hidden="true">08</span>{labels.title} <em>{labels.em}</em>.
     </h2>
 
-    <div class="grid grid-cols-12 gap-y-10">
+    <div class="grid grid-cols-12 md:gap-x-6 gap-y-10">
       <div class="col-span-12 md:col-span-8">
-        <p class="editorial-lead max-w-2xl mb-12">
+        <p class="editorial-lead max-w-2xl mb-8 md:mb-12">
           {labels.intro}
         </p>
 
@@ -76,21 +76,21 @@ const labels = locale === 'en'
 
       <!-- Social column -->
       <aside class="col-span-12 md:col-span-4 md:pl-6 md:border-l md:border-paper/25">
-        <p class="meta-label mb-5">{labels.elsewhere}</p>
-        <ul class="space-y-4">
+        <p class="meta-label mb-2 md:mb-5">{labels.elsewhere}</p>
+        <ul class="md:space-y-4">
           {socialLinks.filter(l => l.icon !== 'mail').map(link => (
             <li>
               <a
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="group flex items-center justify-between gap-3 py-3 border-b border-paper/25 hover:border-accent-200 transition-colors"
+                class="group flex items-center justify-between gap-3 py-3.5 md:py-3 border-b border-paper/25 hover:border-accent-200 transition-colors"
               >
                 <span class="flex items-center gap-3">
                   <SocialIcon icon={link.icon} class="w-4 h-4 text-paper/90 group-hover:text-accent-200 transition-colors" />
                   <span class="text-paper text-base">{link.label}</span>
                 </span>
-                <span class="meta-mono text-xs text-paper/90 group-hover:text-accent-200 group-hover:translate-x-1 transition-all">
+                <span class="meta-mono text-sm text-paper/90 group-hover:text-accent-200 group-hover:translate-x-1 transition-all">
                   ↗
                 </span>
               </a>
@@ -107,7 +107,7 @@ const labels = locale === 'en'
   .back-cover :global(.section-title) { color: var(--color-paper); }
   .back-cover :global(.section-title em) { color: var(--color-accent-200); }
   .back-cover :global(.section-num) { color: var(--color-paper); }
-  .back-cover :global(.editorial-lead) { color: var(--color-paper); }
+  .back-cover :global(.editorial-lead) { font-weight: 400; color: var(--color-paper); }
   .back-cover :global(.meta-label) { color: color-mix(in oklch, var(--color-paper) 92%, transparent); }
   .back-cover :global(:focus-visible) { outline-color: var(--color-paper); }
   .back-cover ::selection { background: color-mix(in oklch, var(--color-paper) 30%, transparent); }
@@ -141,9 +141,13 @@ const labels = locale === 'en'
   }
 
   .email-cta {
-    font-size: clamp(1rem, 2.2vw, 1.75rem);
+    font-size: clamp(1.15rem, 5.8vw, 1.75rem);
+    letter-spacing: -0.02em;
     max-width: 100%;
     overflow-wrap: anywhere;
+  }
+  @media (min-width: 768px) {
+    .email-cta { font-size: clamp(1.85rem, 3.1vw, 2.75rem); }
   }
   .email-text {
     background-image: linear-gradient(to right, currentColor, currentColor);
@@ -151,7 +155,7 @@ const labels = locale === 'en'
     background-repeat: no-repeat;
     background-size: 100% 1px;
     transition: background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    padding-bottom: 0.08em;
+    padding-bottom: 0.12em;
     font-style: italic;
   }
   .email-cta:hover .email-text {

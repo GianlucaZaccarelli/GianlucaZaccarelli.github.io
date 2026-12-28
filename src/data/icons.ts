@@ -65,6 +65,8 @@ const files: Record<string, string> = {
   'Team Leadership': 'lucide-users',
   'Analisi dei requisiti': 'lucide-clipboard-list',
   'Requirements analysis': 'lucide-clipboard-list',
+  'Stime di progetto': 'lucide-calculator',
+  'Project estimation': 'lucide-calculator',
   'GDPR compliance': 'lucide-lock',
   'Office Suite': 'lucide-briefcase',
 };

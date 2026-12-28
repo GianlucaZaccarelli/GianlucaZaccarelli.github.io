@@ -34,7 +34,7 @@ Deve essere professionale, veloce, accessibile e moderno.
 ### Qualità del Codice
 - **ESLint** (flat config, `eslint.config.mjs`) + **Prettier** (con `prettier-plugin-astro`)
 - **Astro Check** — controllo tipi nei file `.astro` (`npm run check`)
-- **Playwright** — test e2e + visual regression (`npm run test:e2e`). Disattivati in CI: gli snapshot sono generati su Windows e vanno rigenerati su Linux prima di riattivarli. `PW_PORT` cambia la porta del dev server dei test (se la 4321 è occupata), `PW_CHROMIUM` punta a un Chromium già installato; `tests/e2e/screenshot.css` nasconde header, folio e toolbar di Astro negli snapshot
+- **Playwright** — test e2e + visual regression (`npm run test:e2e`). Disattivati in CI: gli snapshot sono generati su Windows e vanno rigenerati su Linux prima di riattivarli. `PW_PORT` cambia la porta del dev server dei test (se la 4323 è occupata), `PW_CHROMIUM` punta a un Chromium già installato; `tests/e2e/screenshot.css` nasconde header, folio e toolbar di Astro negli snapshot
 
 ### Generazione PDF del CV
 - Script `scripts/generate-pdf.mjs` avvia un server statico su `dist/` e usa Puppeteer per stampare `/cv-print` in `public/cv.pdf` e `/cv-print-en` in `public/cv-en.pdf`
@@ -73,8 +73,7 @@ GianlucaZaccarelli.github.io/
 │   │   ├── Skills.astro
 │   │   ├── GitHubActivity.astro  # Contribuzioni GitHub dell'ultimo anno, in fondo a Skills
 │   │   ├── Projects.astro
-│   │   ├── ZakStack.astro        # ZakStack: logo animato (public/zakstack.svg, dal README del profilo) + cosa include
-│   │   ├── Services.astro        # Servizi offerti: una riga per servizio + prove reali
+│   │   ├── ZakStack.astro        # ZakStack: logo animato (public/zakstack.svg, dal README del profilo, senza il fondo) su targa scura + cosa include
 │   │   ├── Personal.astro        # "Fuori orario": estetica, moto, galleria
 │   │   ├── Contact.astro
 │   │   ├── Footer.astro
@@ -85,13 +84,12 @@ GianlucaZaccarelli.github.io/
 │   │   ├── types.ts              # Interfacce condivise
 │   │   ├── localize.ts           # Localized<T> + tr()
 │   │   ├── icons.ts              # Mappa tecnologia → icona in public/icons
-│   │   ├── profile.ts            # Info personali + socialLinks
+│   │   ├── profile.ts            # Info personali + socialLinks + anniEsperienza (contati in build)
 │   │   ├── experience.ts
 │   │   ├── education.ts
 │   │   ├── skills.ts
 │   │   ├── projects.ts
 │   │   ├── zakstack.ts           # Testi della sezione ZakStack
-│   │   ├── services.ts           # Servizi: descrizione, cosa include, lavori che lo dimostrano
 │   │   └── personal.ts           # Testi di "Fuori orario" + foto della galleria
 │   ├── layouts/
 │   │   └── BaseLayout.astro      # <head> SEO/OG + LoadingScreen + slot
@@ -151,7 +149,7 @@ GianlucaZaccarelli.github.io/
 - Foto e loghi vivono in `src/assets/` e si rendono con `<Image>` di Astro (ottimizzazione + srcset)
 - Asset serviti da `public/` (icone) restano `<img>` HTML standard
 - Indicare sempre `width`/`height` e attributi `loading`/`decoding` per prevenire CLS
-- Icone: SVG copiati in `public/icons/` e mappati in `src/data/icons.ts` — devicons v2.16.0 per prodotti reali, Lucide v1.47.0 (`lucide-*.svg`, stroke ricolorato `#d97757`) per i concetti. Mai il logo di un prodotto su un concetto. Icona decorativa accanto al nome → `alt=""`
+- Icone: SVG copiati in `public/icons/` e mappati in `src/data/icons.ts` — devicons v2.16.0 per prodotti reali, Lucide v1.47.0 (`lucide-*.svg`, stroke ricolorato `#d97757`) per i concetti. Mai il logo di un prodotto su un concetto. Icona decorativa accanto al nome → `alt=""`. Un'icona nuova si guarda anche nel tema scuro: quelle nere o cupe hanno un filtro in `global.css`
 
 ### Performance
 - Target Lighthouse: Performance ≥ 95, Accessibility ≥ 95, Best Practices = 100, SEO = 100
@@ -170,7 +168,7 @@ File `.github/workflows/deploy.yml` (push su `main`, manuale, e ogni lunedì per
 
 ```bash
 npm install              # Installazione dipendenze
-npm run dev              # Dev server locale (http://localhost:4321)
+npm run dev              # Dev server locale (http://localhost:4323)
 npm run build            # Build produzione → dist/
 npm run preview          # Preview della build locale
 npm run check            # Type-check file .astro
@@ -190,12 +188,13 @@ npm run test:e2e:ui      # Playwright in modalità UI interattiva
 2. **About** — bio, posizione, lingue, MBTI, disponibilità
 3. **Experience** — timeline con logo, ruolo, azienda, periodo, bullet point
 4. **Education** — card con logo, titolo, istituto, anno, descrizione
-5. **Skills** — cluster per categoria con chip; logo devicons per prodotti/tecnologie reali, icona generica Lucide per le competenze concettuali; in fondo il calendario delle contribuzioni GitHub
-6. **Projects** — griglia card con stack badge e link opzionali (siti pubblici: link al dominio)
-7. **ZakStack** (`#zakstack`) — il boilerplate da cui partono i gestionali: logo animato + cosa include, link a zakstackhq.com; non è nella nav
-8. **Servizi** (`#services`) — siti web, app e gestionali, consulenza/body rental, audit; ognuno cita il lavoro che lo prova
-9. **Fuori orario** (`#personal`) — lato personale: classe '98, estetica, moto; galleria a colonne (foto in `src/assets/foto/galleria/`, elencate in `personal.ts`, nascosta se vuota)
-10. **Contact** — CTA email + social
+5. **Skills** — in pillole gli strumenti di ogni giorno, sotto un indice a colonne per gruppo (6 voci, «+N» apre le altre); logo devicons per prodotti/tecnologie reali, icona generica Lucide per le competenze concettuali; in fondo il calendario delle contribuzioni GitHub (sul telefono le ultime 26 settimane)
+6. **Projects** — griglia di schede con stack e link opzionali (siti pubblici: link al dominio): in evidenza + una, poi coppie; l'ultima, se resta sola, diventa una fascia
+7. **ZakStack** (`#zakstack`) — il boilerplate da cui partono i gestionali: logo animato + cosa include, link a zakstackhq.com
+8. **Fuori orario** (`#personal`) — lato personale: classe '98, estetica, moto; foto accanto ai capitoli (in `src/assets/foto/galleria/`, elencate in `personal.ts`, nascoste se vuote)
+9. **Contact** — CTA email + social
+
+Il numero di ogni sezione è lo stesso nel titolo, nel menu e nel folio: chi aggiunge o toglie una sezione aggiorna `navItems` in `Header.astro` e i `.section-num` (lo controlla `tests/e2e/smoke.spec.ts`).
 
 ---
 

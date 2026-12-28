@@ -36,7 +36,7 @@ const flagMap: Record<string, 'it' | 'gb'> = {
 const [bioLead, bioPeople, bioMethod] = profile.bioParagraphs;
 ---
 
-<section id="about" class="relative py-24 md:py-32 bg-paper dark:bg-surface-alt overflow-clip">
+<section id="about" class="relative py-18 md:py-32 bg-paper dark:bg-surface-alt overflow-clip">
   <div class="max-w-6xl mx-auto px-6">
 
     <h2 class="section-title">
@@ -44,7 +44,7 @@ const [bioLead, bioPeople, bioMethod] = profile.bioParagraphs;
     </h2>
 
     <!-- Magazine layout: 12 cols -->
-    <div class="grid grid-cols-12 gap-x-6 gap-y-12">
+    <div class="grid grid-cols-12 md:gap-x-6 gap-y-12">
 
       <!-- Pull-quote lead: takes 8 cols, offset 1 -->
       <div class="col-span-12 md:col-span-8 md:col-start-1 relative">
@@ -54,7 +54,7 @@ const [bioLead, bioPeople, bioMethod] = profile.bioParagraphs;
           </p>
 
           <!-- La psicologia è l'aggancio del profilo: secondo standfirst, in corsivo -->
-          <p class="people-lead max-w-2xl mb-8">
+          <p class="standfirst max-w-2xl mb-8">
             {bioPeople}
           </p>
 
@@ -66,14 +66,15 @@ const [bioLead, bioPeople, bioMethod] = profile.bioParagraphs;
 
       <!-- Sidebar: 4 cols, right side -->
       <aside class="col-span-12 md:col-span-4 md:col-start-9 md:pl-6 md:border-l md:border-ink-300/40 md:dark:border-white/10 md:sticky md:top-28 self-start">
-        <dl class="space-y-7">
-          <div>
-            <dt class="meta-label mb-1.5">{labels.position}</dt>
+        <!-- Sul telefono etichetta e valore stanno sulla stessa riga, col filetto; da md in colonna -->
+        <dl class="md:space-y-7">
+          <div class="grid max-[19em]:block grid-cols-[6rem_1fr] items-baseline gap-x-3 py-3 border-t border-ink-300/40 dark:border-white/10 md:block md:py-0 md:border-0">
+            <dt class="meta-label md:mb-1.5">{labels.position}</dt>
             <dd class="text-ink-900 dark:text-white text-sm md:text-base leading-snug">{profile.location}</dd>
           </div>
 
-          <div>
-            <dt class="meta-label mb-1.5">{labels.languages}</dt>
+          <div class="grid max-[19em]:block grid-cols-[6rem_1fr] items-baseline gap-x-3 py-3 border-t border-ink-300/40 dark:border-white/10 md:block md:py-0 md:border-0">
+            <dt class="meta-label md:mb-1.5">{labels.languages}</dt>
             <dd>
               <ul class="space-y-1.5">
                 {profile.languages.map(lang => {
@@ -90,18 +91,18 @@ const [bioLead, bioPeople, bioMethod] = profile.bioParagraphs;
             </dd>
           </div>
 
-          <div>
-            <dt class="meta-label mb-1.5">{labels.personality}</dt>
+          <div class="grid max-[19em]:block grid-cols-[6rem_1fr] items-baseline gap-x-3 py-3 border-t border-ink-300/40 dark:border-white/10 md:block md:py-0 md:border-0">
+            <dt class="meta-label md:mb-1.5">{labels.personality}</dt>
             <dd class="text-ink-900 dark:text-white text-sm md:text-base">
               <span class="meta-mono text-accent-700 dark:text-accent-400 font-medium">{profile.mbti}</span>
               <span class="text-ink-500 dark:text-white/50 text-xs ml-1">— MBTI</span>
             </dd>
           </div>
 
-          <div>
-            <dt class="meta-label mb-1.5">{labels.availability}</dt>
-            <dd class="flex items-center gap-2 text-ink-900 dark:text-white text-sm md:text-base">
-              <span class="inline-block w-1.5 h-1.5 rounded-full bg-accent-500 status-pulse"></span>
+          <div class="grid max-[19em]:block grid-cols-[6rem_1fr] items-baseline gap-x-3 py-3 border-t border-ink-300/40 dark:border-white/10 md:block md:py-0 md:border-0">
+            <dt class="meta-label md:mb-1.5">{labels.availability}</dt>
+            <dd class="flex items-baseline gap-2 text-ink-900 dark:text-white text-sm md:text-base">
+              <span class="inline-block shrink-0 w-1.5 h-1.5 -translate-y-0.5 rounded-full bg-accent-500 status-pulse"></span>
               <span>{profile.availability}</span>
             </dd>
           </div>
@@ -113,19 +114,6 @@ const [bioLead, bioPeople, bioMethod] = profile.bioParagraphs;
 </section>
 
 <style>
-  .people-lead {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: clamp(1.15rem, 1.6vw, 1.45rem);
-    line-height: 1.4;
-    letter-spacing: -0.01em;
-    color: var(--color-accent-700);
-    font-variation-settings: 'opsz' 48, 'SOFT' 100;
-  }
-  :global(.dark) .people-lead {
-    color: var(--color-accent-400);
-  }
-
   .status-pulse {
     box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.6);
     animation: statusPulse 2.2s ease-in-out infinite;

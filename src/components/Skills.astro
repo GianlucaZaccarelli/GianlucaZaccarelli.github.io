@@ -15,7 +15,7 @@ const labels = locale === 'en'
   ? { title: 'Tech', em: 'stack', core: 'Every day', more: 'more', moreAria: 'more skills in', less: 'Show less' }
   : { title: 'Competenze', em: 'tecniche', core: 'Ogni giorno', more: 'altre', moreAria: 'altre competenze in', less: 'Mostra meno' };
 
-// Ogni cluster mostra i primi N chip (in ordine di rilevanza); gli altri si aprono con "+N"
+// Ogni gruppo mostra le prime N voci (in ordine di rilevanza); le altre si aprono con "+N"
 const VISIBLE = 6;
 
 // Gli strumenti core sono già in evidenza sopra: nei cluster non si ripetono
@@ -26,7 +26,7 @@ const clusters = skills.map(s => ({
 }));
 ---
 
-<section id="skills" class="relative py-24 md:py-32 bg-white dark:bg-surface overflow-clip">
+<section id="skills" class="relative py-18 md:py-32 bg-white dark:bg-surface overflow-clip">
   <div class="max-w-6xl mx-auto px-6">
 
     <h2 class="section-title">
@@ -36,7 +36,7 @@ const clusters = skills.map(s => ({
     <!-- Core: gli strumenti di tutti i giorni -->
     <div class="mb-14 md:mb-20">
       <p class="meta-label mb-4">{labels.core}</p>
-      <ul class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
+      <ul class="grid grid-cols-2 max-[19em]:grid-cols-1 gap-2 sm:flex sm:flex-wrap">
         {core.map(item => (
           <li class="core-chip">
             {item.icon && (
@@ -48,44 +48,41 @@ const clusters = skills.map(s => ({
       </ul>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10 md:gap-y-12">
-      {clusters.map(cluster => {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10 md:gap-y-14">
+      {clusters.map((cluster, n) => {
         const hidden = cluster.items.length - VISIBLE;
+        // Con un numero dispari di gruppi il primo prende tutta la riga e gli altri restano a coppie
+        const wide = n === 0 && clusters.length % 2 === 1;
         return (
-          <div class="skill-cluster">
-            <div class="flex items-baseline gap-3 mb-5 pb-3 border-b border-ink-300/40 dark:border-white/10">
-              <h3 class="text-base font-semibold leading-none text-ink-900 dark:text-white">
-                {cluster.category}
-              </h3>
-              <span class="flex-1"></span>
+          <div class:list={['skill-cluster', { 'md:col-span-2': wide }]}>
+            <div class="flex items-baseline justify-between gap-3 mb-5 pb-3 border-b border-ink-300/40 dark:border-white/10">
+              <h3 class="titoletto text-xl md:text-2xl">{cluster.category}</h3>
               <span class="meta-mono text-xs text-ink-500 dark:text-white/55">
                 {cluster.items.length}
               </span>
             </div>
-            <ul class="flex flex-wrap gap-2">
+            <ul class:list={['skill-list', { 'is-wide': wide }]}>
               {cluster.items.map((item, i) => (
-                <li class:list={['skill-chip', { 'is-extra': i >= VISIBLE }]}>
+                <li class:list={['skill-item', { 'is-extra': i >= VISIBLE }]}>
                   {item.icon && (
                     <img src={item.icon} alt="" width="16" height="16" loading="lazy" decoding="async" class="skill-icon" />
                   )}
-                  <span>{item.name}</span>
+                  <span set:html={item.name.replace('/', '/<wbr>')} />
                 </li>
               ))}
-              {hidden > 0 && (
-                <li>
-                  <button
-                    type="button"
-                    class="skill-more"
-                    aria-expanded="false"
-                    aria-label={`+${hidden} ${labels.moreAria} ${cluster.category}`}
-                    data-more={`+${hidden} ${labels.more}`}
-                    data-less={labels.less}
-                  >
-                    +{hidden} {labels.more}
-                  </button>
-                </li>
-              )}
             </ul>
+            {hidden > 0 && (
+              <button
+                type="button"
+                class="skill-more"
+                aria-expanded="false"
+                aria-label={`+${hidden} ${labels.moreAria} ${cluster.category}`}
+                data-more={`+${hidden} ${labels.more}`}
+                data-less={labels.less}
+              >
+                +{hidden} {labels.more}
+              </button>
+            )}
           </div>
         );
       })}
@@ -116,6 +113,7 @@ const clusters = skills.map(s => ({
   :global(.dark) .core-chip {
     background: var(--color-surface-card);
     border-color: rgba(255, 255, 255, 0.14);
+    font-weight: 400;
     color: #fff;
   }
   .core-chip:hover {
@@ -129,41 +127,35 @@ const clusters = skills.map(s => ({
     object-fit: contain;
     flex-shrink: 0;
   }
+  /* Schermo strettissimo: più asciutta, o «TypeScript» tocca il bordo */
+  @media (max-width: 22.25em) {
+    .core-chip { gap: 0.4rem; padding-inline: 0.7rem 0.5rem; font-size: 0.8rem; }
+  }
 
-  .skill-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    background: transparent;
-    border: 1px solid color-mix(in oklch, var(--color-ink-900) 12%, transparent);
+  /* Indice a colonne allineate, senza contorni: la pillola resta agli strumenti di ogni giorno e a «+N» */
+  .skill-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 1.25rem;
+  }
+  @media (max-width: 19em) {
+    .skill-list { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 768px) {
+    .skill-list.is-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .skill-list.is-wide { grid-template-columns: repeat(5, auto); justify-content: space-between; }
+  }
+  .skill-item {
+    display: flex;
+    gap: 0.6rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    font-size: 0.8rem;
+    line-height: 1.35;
     color: var(--color-ink-700);
-    white-space: nowrap;
-    transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.2s;
-    cursor: default;
   }
-
-  :global(.dark) .skill-chip {
-    background: transparent;
-    border-color: rgba(255,255,255,0.15);
-    color: rgba(255,255,255,0.8);
-  }
-
-  .skill-chip:hover {
-    border-color: var(--color-accent-500);
-    color: var(--color-accent-700);
-    background: color-mix(in oklch, var(--color-accent-500) 8%, transparent);
-    transform: translateY(-1px);
-  }
-
-  :global(.dark) .skill-chip:hover {
-    color: var(--color-accent-400);
-  }
+  :global(.dark) .skill-item { color: rgba(255, 255, 255, 0.8); }
 
   .skill-icon {
     width: 16px;
@@ -172,11 +164,12 @@ const clusters = skills.map(s => ({
     flex-shrink: 0;
   }
 
-  /* I chip oltre i primi N restano chiusi finché non si apre il cluster */
-  .skill-chip.is-extra { display: none; }
-  .skill-cluster.is-open .skill-chip.is-extra { display: inline-flex; }
+  /* Le voci oltre le prime N restano chiuse finché non si apre il gruppo */
+  .skill-item.is-extra { display: none; }
+  .skill-cluster.is-open .skill-item.is-extra { display: flex; }
 
   .skill-more {
+    margin-top: 1.1rem;
     min-height: 2.75rem;
     padding: 0 1rem;
     border-radius: 999px;
@@ -201,10 +194,10 @@ const clusters = skills.map(s => ({
       cluster?.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = (open ? btn.dataset.less : btn.dataset.more) ?? '';
-      // I chip che compaiono entrano in breve sequenza (massimo ~210ms in tutto)
+      // Le voci che compaiono entrano in breve sequenza (massimo ~210ms in tutto)
       if (open && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        cluster?.querySelectorAll<HTMLElement>('.skill-chip.is-extra').forEach((chip, i) => {
-          chip.animate(
+        cluster?.querySelectorAll<HTMLElement>('.skill-item.is-extra').forEach((voce, i) => {
+          voce.animate(
             [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
             { duration: 320, delay: Math.min(i * 35, 210), easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' }
           );
