@@ -15,11 +15,11 @@ const cols = Math.min(personal.photos.length, 3);
 const sizes = cols === 1 ? '(min-width: 768px) 352px, calc(100vw - 48px)' : '(min-width: 768px) 352px, calc(50vw - 36px)';
 ---
 
-<section id="personal" class="relative py-24 md:py-32 bg-paper dark:bg-surface-alt overflow-clip">
+<section id="personal" class="relative py-24 md:py-32 bg-white dark:bg-surface overflow-clip">
   <div class="max-w-6xl mx-auto px-6">
 
     <h2 class="section-title">
-      <span class="section-num" aria-hidden="true">08</span>{personal.title} <em>{personal.titleEm}</em>
+      <span class="section-num" aria-hidden="true">07</span>{personal.title} <em>{personal.titleEm}</em>
     </h2>
     <p class="meta-mono -mt-8 mb-10 text-sm tracking-wide text-accent-700 dark:text-accent-400">{personal.since}</p>
 
@@ -96,7 +96,7 @@ const sizes = cols === 1 ? '(min-width: 768px) 352px, calc(100vw - 48px)' : '(mi
   /* Cornice: passe-partout carta e filetto sottile, come una stampa in rivista */
   .gallery :global(img) {
     padding: 0.4rem;
-    background: #fff;
+    background: var(--color-paper);
     border: 1px solid color-mix(in oklch, var(--color-ink-300) 70%, transparent);
   }
   :global(.dark) .gallery :global(img) {

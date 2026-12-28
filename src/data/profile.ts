@@ -1,14 +1,18 @@
 import type { Locale, Profile, SocialLink } from './types';
 
+// Primo lavoro a settembre 2017 (experience.ts): gli anni si contano in build, così non invecchiano
+const oggi = new Date();
+export const anniEsperienza = oggi.getFullYear() - 2017 - (oggi.getMonth() < 8 ? 1 : 0);
+
 // [0] apertura · [1] psicologia, l'aggancio del profilo · [2] metodo
 const bioParagraphsIt = [
-  'Sviluppo software da oltre 8 anni e guido le persone che lo costruiscono: da capo progetto con un team di stagisti a senior su sistemi bancari e HR.',
+  `Sviluppo software da oltre ${anniEsperienza} anni e guido le persone che lo costruiscono: da capo progetto con un team di stagisti a senior su sistemi bancari e HR.`,
   'Per questo studio Scienze Psicologiche all’Università di Parma: unire la solidità tecnica a una comprensione più profonda delle persone e dei team.',
   'Lavoro per obiettivi, con un approccio analitico e una comunicazione chiara e diretta.',
 ] as const;
 
 const bioParagraphsEn = [
-  'I’ve been building software for 8+ years and leading the people who build it: from project lead with a team of interns to senior developer on banking and HR systems.',
+  `I’ve been building software for ${anniEsperienza}+ years and leading the people who build it: from project lead with a team of interns to senior developer on banking and HR systems.`,
   'That’s why I’m studying Psychological Sciences at the University of Parma: to combine technical solidity with a deeper understanding of people and teams.',
   'I work towards clear goals, with an analytical approach and clear, direct communication.',
 ] as const;
@@ -27,7 +31,7 @@ const profileIt: Profile = {
   country: 'Italia',
   languages: ['Italiano — madrelingua', 'Inglese — professionale'],
   availability: 'Aperto a nuove opportunità',
-  facts: '8+ anni · .NET · TypeScript · Team lead',
+  facts: `${anniEsperienza}+ anni · .NET · TypeScript · Team lead`,
   hook: 'Scrivo codice e studio le persone che lo scrivono.',
   email: 'gianluca.zaccarelli.work@gmail.com',
   cvPath: '/cv.pdf',
@@ -38,7 +42,7 @@ const profileEnOverride: Partial<Profile> = {
   country: 'Italy',
   languages: ['Italian — native', 'English — professional'],
   availability: 'Open to opportunities',
-  facts: '8+ years · .NET · TypeScript · Team lead',
+  facts: `${anniEsperienza}+ years · .NET · TypeScript · Team lead`,
   hook: 'I write code, and study the people who write it.',
   cvPath: '/cv-en.pdf',
 };

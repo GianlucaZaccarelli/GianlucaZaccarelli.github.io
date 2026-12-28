@@ -23,7 +23,6 @@ const labels = locale === 'en'
       experience: 'Experience',
       education: 'Education',
       projects: 'Projects',
-      services: 'Services',
       personal: 'Off the clock',
       contacts: 'Contact',
       darkTheme: 'Dark theme',
@@ -47,7 +46,6 @@ const labels = locale === 'en'
       experience: 'Esperienza',
       education: 'Formazione',
       projects: 'Progetti',
-      services: 'Servizi',
       personal: 'Fuori orario',
       contacts: 'Contatti',
       darkTheme: 'Tema scuro',
@@ -72,7 +70,7 @@ const navItems = [
   { href: '#education',  label: labels.education  },
   { href: '#skills',     label: labels.skills     },
   { href: '#projects',   label: labels.projects   },
-  { href: '#services',   label: labels.services   },
+  { href: '#zakstack',   label: 'ZakStack'        },
   { href: '#personal',   label: labels.personal   },
   { href: '#contact',    label: labels.contacts   },
 ];
@@ -831,9 +829,8 @@ const yearRoman = toRoman(new Date().getFullYear());
     z-index: -1; /* sotto la barra dell'header, che resta cliccabile */
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 2rem;
-    padding: 5rem 0 max(2rem, env(safe-area-inset-bottom));
+    gap: clamp(1rem, 3svh, 2rem);
+    padding: 5rem 0 max(1.5rem, env(safe-area-inset-bottom));
     overflow-y: auto;
     /* Lastra a tutto schermo: la pagina sotto resta un campo di colore sfocato */
     background: var(--vetro-superficie-forte);
@@ -850,8 +847,11 @@ const yearRoman = toRoman(new Date().getFullYear());
     visibility: visible;
     transition: opacity 0.3s ease, visibility 0s;
   }
+  /* Centrato coi margini automatici, non con justify-content: quando le voci non ci
+     stanno il menu parte sotto la barra e si scorre, invece di perdere la prima */
   .mobile-menu nav {
     width: 100%;
+    margin-top: auto;
   }
   .mobile-menu-list {
     width: 100%;
@@ -866,7 +866,8 @@ const yearRoman = toRoman(new Date().getFullYear());
     display: flex;
     align-items: baseline;
     gap: 0.9rem;
-    padding: 0.55rem 0;
+    /* Righe sull'altezza dello schermo, mai sotto i 44px: otto voci e strumenti stanno in 600px */
+    padding: clamp(0.5rem, 1.3svh, 0.75rem) 0;
     text-decoration: none;
     border-bottom: 1px solid rgba(28, 29, 32, 0.08);
     transform: translateY(12px);
@@ -892,7 +893,8 @@ const yearRoman = toRoman(new Date().getFullYear());
   }
   .mobile-menu-label {
     font-family: var(--font-serif);
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 3.6svh, 2rem);
+    line-height: 1.2;
     letter-spacing: -0.02em;
     color: var(--color-ink-900);
     font-variation-settings: 'opsz' 96, 'SOFT' 100;
@@ -909,6 +911,7 @@ const yearRoman = toRoman(new Date().getFullYear());
   }
 
   .mobile-menu-tools {
+    margin-bottom: auto;
     padding: 0 2rem;
     display: flex;
     flex-direction: column;

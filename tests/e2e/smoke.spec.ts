@@ -6,8 +6,31 @@ test.describe('ZakkaSite smoke', () => {
 
     await expect(page).toHaveTitle(/Gianluca Zaccarelli/);
 
-    for (const id of ['about', 'experience', 'education', 'skills', 'projects', 'zakstack', 'services', 'personal', 'contact']) {
+    for (const id of ['about', 'experience', 'education', 'skills', 'projects', 'zakstack', 'personal', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
+    }
+  });
+
+  test('menu numbers match the section titles', async ({ page }) => {
+    await page.goto('/');
+    const menu = await page.locator('.mobile-menu-link').evaluateAll((links) =>
+      links.map((l) => [l.getAttribute('href')?.slice(1), l.querySelector('.mobile-menu-num')?.textContent]),
+    );
+    const titles = await page.locator('main section[id]').evaluateAll((sections) =>
+      sections.map((s) => [s.id, s.querySelector('.section-num')?.textContent]),
+    );
+    expect(menu).toEqual(titles);
+  });
+
+  test('mobile menu never hides its first entry behind the bar', async ({ page }) => {
+    for (const height of [844, 664, 480]) {
+      await page.setViewportSize({ width: 390, height });
+      await page.goto('/');
+      await page.keyboard.press('Shift'); // salta l'intro
+      await page.locator('#menu-toggle').click();
+      const bar = await page.locator('.site-header > nav').boundingBox();
+      const first = await page.locator('.mobile-menu-link').first().boundingBox();
+      expect(first!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
     }
   });
 
@@ -39,7 +62,6 @@ test.describe('ZakkaSite smoke', () => {
     await expect(page.locator('#skills .section-title')).toContainText('Tech stack');
     await expect(page.locator('#projects .section-title')).toContainText('Selected work');
     await expect(page.locator('#zakstack .section-title')).toContainText('Ready foundations');
-    await expect(page.locator('#services .section-title')).toContainText('What I offer');
     await expect(page.locator('#contact .section-title')).toContainText('Say hello');
 
     const aboutParagraphs = page.locator('#about p');
