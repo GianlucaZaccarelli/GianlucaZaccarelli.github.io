@@ -296,6 +296,9 @@ body {
   to   { clip-path: inset(-0.2em -0.4em -0.3em -0.15em); }
 }
 
+/* Il corsivo sporge a destra del box: Safari, animando l'opacita', ritaglia sul box e tagliava "2022" e "2017".
+   Il padding lo contiene, il margine negativo lascia tutto dov'era */
+.ink-year { padding-inline: 0.05em 0.2em; margin-inline: -0.05em -0.2em; }
 @keyframes ink-year {
   0%   { opacity: 0.6; font-variation-settings: 'opsz' 144, 'SOFT' 100, 'wght' 100; }
   65%  { opacity: 1;   font-variation-settings: 'opsz' 144, 'SOFT' 100, 'wght' 560; }
