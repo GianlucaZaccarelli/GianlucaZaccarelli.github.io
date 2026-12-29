@@ -1,0 +1,91 @@
+---
+// Il pulsante che riporta in cima, in basso a destra: compare appena si scende e si toglie quando arriva quello del footer
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<button type="button" class="torna-su" aria-label={label} title={label} hidden>
+  <svg
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="m18 15-6-6-6 6" />
+  </svg>
+</button>
+
+<script>
+  const su = document.querySelector<HTMLButtonElement>('.torna-su')!;
+  let inFondo = false;
+  const aggiorna = () => {
+    su.hidden = scrollY <= 300 || inFondo;
+  };
+  // l'informativa privacy non ha il footer
+  const nelFooter = document.querySelector('#back-to-top');
+  if (nelFooter) {
+    new IntersectionObserver(([e]) => {
+      inFondo = e.isIntersecting;
+      aggiorna();
+    }).observe(nelFooter);
+  }
+  addEventListener('scroll', aggiorna, { passive: true });
+  aggiorna();
+  su.addEventListener('click', () => {
+    // in cima il pulsante sparisce: chi va da tastiera riparte dal contenuto
+    const main = document.querySelector<HTMLElement>('main');
+    if (main) {
+      main.tabIndex = -1;
+      main.style.outline = 'none';
+      main.focus({ preventScroll: true });
+    }
+    scrollTo({
+      top: 0,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  });
+</script>
+
+<style>
+  .torna-su {
+    position: fixed;
+    z-index: 9;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    cursor: pointer;
+    border: 1px solid var(--color-ink-300);
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink-900);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    transition: border-color 0.2s ease;
+  }
+  :global(.dark) .torna-su {
+    border-color: rgb(255 255 255 / 0.2);
+    background: var(--color-surface-alt);
+    color: #fff;
+  }
+  .torna-su:hover {
+    border-color: var(--color-accent-500);
+  }
+  .torna-su[hidden] {
+    display: none;
+  }
+  @media print {
+    .torna-su {
+      display: none;
+    }
+  }
+</style>

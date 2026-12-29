@@ -3,6 +3,7 @@ import { getProfile, socialLinks } from '../data/profile';
 import type { Locale } from '../data/types';
 import SocialIcon from './SocialIcon.astro';
 import LogoMark from './LogoMark.astro';
+import TornaSu from './TornaSu.astro';
 
 interface Props {
   locale?: Locale;
@@ -102,6 +103,7 @@ const year = new Date().getFullYear();
 
   </div>
 
+  <TornaSu label={labels.backToTop} />
 </footer>
 
 <style>

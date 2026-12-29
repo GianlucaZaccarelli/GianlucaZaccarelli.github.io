@@ -2,6 +2,7 @@
 // Pagina standalone come la 404 (niente intro): informativa privacy, it/en.
 // Se un giorno si aggiungono statistiche o servizi esterni, va aggiornata qui.
 import '../styles/global.css';
+import TornaSu from './TornaSu.astro';
 import { getProfile } from '../data/profile';
 import type { Locale } from '../data/types';
 
@@ -23,6 +24,7 @@ const t = locale === 'en'
       description: 'How this site handles your data: no cookies, no tracking, what the hosting logs and what happens if you email me.',
       lead: 'Short version: this site sets no cookies, does not track you and collects no data through forms. Here is the detail.',
       back: 'Back to the site',
+      top: 'Back to top',
       other: 'Versione italiana',
       updatedLabel: 'Last updated',
       sections: [
@@ -42,6 +44,7 @@ const t = locale === 'en'
       description: 'Come questo sito tratta i tuoi dati: nessun cookie, nessun tracciamento, cosa registra l’hosting e cosa succede se mi scrivi.',
       lead: 'In breve: questo sito non usa cookie, non ti traccia e non raccoglie dati con moduli. Qui sotto il dettaglio.',
       back: 'Torna al sito',
+      top: "Torna all'inizio",
       other: 'English version',
       updatedLabel: 'Ultimo aggiornamento',
       sections: [
@@ -104,6 +107,7 @@ const canonical = new URL(locale === 'en' ? enHref : itHref, siteUrl).toString()
         ))}
       </div>
     </main>
+    <TornaSu label={t.top} />
   </body>
 </html>
 
